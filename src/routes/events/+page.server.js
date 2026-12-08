@@ -1,13 +1,8 @@
-
-export const load = async({locals: {supabase}}) =>{
-    const {data, error} = await supabase.from("events")
-                        .select('*').order('created_at', { ascending: false });                       
-    if(!data){
-        console.error("error")
-        console.error(error)
-    }
-    else{
-        return {events: data};
-    }
-
-}
+export const load = async ({ locals: { supabase } }) => {
+	const { data, error } = await supabase
+		.from('events')
+		.select('id,topic,date,venue')
+		.eq('public', true)
+		.order('date', { ascending: true });
+	return { events: error ? [] : (data ?? []), unavailable: Boolean(error), asOf: Date.now() };
+};

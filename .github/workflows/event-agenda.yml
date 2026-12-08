@@ -1,0 +1,30 @@
+name: Event agenda
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - '.github/workflows/event-agenda.yml'
+      - 'package*.json'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-fund --no-audit
+      - run: node --test tests/event-agenda.test.mjs
+      - run: npm ci --prefix tests/agenda-browser --no-fund --no-audit
+      - run: npx --prefix tests/agenda-browser playwright install --with-deps chromium
+      - run: node tests/agenda-browser/check.mjs
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chapter-agenda-browser-proof
+          path: tests/agenda-browser/artifacts/*.png
+          if-no-files-found: error
