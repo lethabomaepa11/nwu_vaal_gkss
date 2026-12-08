@@ -1,12 +1,12 @@
 import { models } from '$lib/state.svelte.js';
 
-export const load = async({request, locals: {supabase}}) => {
+export const load = async({url, locals: {supabase}}) => {
 
     const {data: {user}} = await supabase.auth.getUser();
 
     let currentUser = null;
 
-    const {data: Member} = await supabase.from("member").select('id,image,date_of_birth,name,surname,username,year_of_study,qualification, points, email');
+    const {data: Member} = url.pathname.replace(/\/$/, "") === "/events" ? {data: []} : await supabase.from("member").select('id,image,date_of_birth,name,surname,username,year_of_study,qualification, points, email');
     
     const members = [];
 
